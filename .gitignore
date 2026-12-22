@@ -1,0 +1,41 @@
+# Datos de conexión reales (se crean en cada servidor a partir de config/database.example.php)
+config/database.php
+.env
+
+# Archivos subidos por los usuarios (solo se versiona la carpeta vacía)
+uploads/*
+!uploads/.gitkeep
+
+# Paquetes, copias y respaldos
+*.zip
+*.rar
+*.7z
+*.tar
+*.tar.gz
+*.bak
+*.old
+*.orig
+*~
+*copia*
+*Copia*
+*_old*
+*_viejo*
+backup/
+backups/
+
+# Bases de datos exportadas con datos (un esquema limpio sí puede ir, renombrado a mano)
+*.sql
+*.sql.gz
+*.sqlite
+
+# Salidas de herramientas de IA y logs
+.claude/
+CLAUDE.md
+*.log
+
+# Editores y sistema operativo
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store

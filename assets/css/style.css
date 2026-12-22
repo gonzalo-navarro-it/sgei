@@ -1,0 +1,1298 @@
+/* =====================================================================
+   SGEI – Sistema de Gestión Educativa Integral
+   assets/css/style.css  →  ÚNICO archivo de estilos de todo el sistema
+   ---------------------------------------------------------------------
+   Se carga DESPUÉS de Bootstrap 5.3 (ver views/layouts/header.php), así
+   que todo lo que está acá "pisa" los colores de Bootstrap.
+
+   REGLA DE ORO PARA TODAS LAS ÁREAS:
+   - No escribir colores sueltos (#0d6efd, red, gray...). Usar SIEMPRE
+     las variables de la sección 1 o las clases de Bootstrap
+     (btn-primary, text-primary, bg-light...), que ya usan la paleta.
+   - Las transparencias (rgba) se arman con los mismos colores.
+   - El ROJO es SOLO para errores de formulario y alertas de peligro.
+
+   ÍNDICE
+    1. Paleta SGEI (variables)
+    2. Bootstrap con la paleta
+    3. Base y tipografía
+    4. Barra superior (header)
+    5. Menú lateral (sidebar)
+    6. Contenido: encabezado de pantalla, bienvenida y tarjetas
+    7. Botones
+    8. Tablas (y tabla apilable para celular)
+    9. Formularios y validación
+   10. Estados (badges) y avisos (alerts)
+   11. Footer
+   12. Utilidades
+   13. Responsive: celular → tableta → PC → TV
+   14. Impresión (certificados, constancias, listados)
+   ===================================================================== */
+
+
+/* =====================================================================
+   1. PALETA SGEI (sale de paleta_colores.txt – NO cambiar los códigos)
+   ===================================================================== */
+:root {
+  --sgei-celeste:       #75AAD7;  /* header, menú, fondos destacados   */
+  --sgei-azul:          #2779AC;  /* botones, links, tarjetas           */
+  --sgei-azul-oscuro:   #14486C;  /* títulos y texto importante         */
+  --sgei-fondo:         #EFF6F9;  /* fondo general de las pantallas     */
+  --sgei-blanco:        #FFFFFF;  /* formularios y tarjetas             */
+  --sgei-amarillo:      #F6B40E;  /* SOLO detalles (sol, líneas, botón destacado) */
+  --sgei-rojo:          #C0392B;  /* SOLO errores de formulario y alertas de peligro */
+
+  /* Los mismos colores en formato R, G, B (para usar con transparencia) */
+  --sgei-celeste-rgb:     117, 170, 215;
+  --sgei-azul-rgb:        39, 121, 172;
+  --sgei-azul-oscuro-rgb: 20, 72, 108;
+  --sgei-fondo-rgb:       239, 246, 249;
+  --sgei-blanco-rgb:      255, 255, 255;
+  --sgei-amarillo-rgb:    246, 180, 14;
+  --sgei-rojo-rgb:        192, 57, 43;
+
+  /* Medidas comunes (en rem: así crecen solas en pantallas grandes/TV) */
+  --sgei-alto-header:   4rem;
+  --sgei-ancho-sidebar: 16.5rem;
+  --sgei-radio:         .75rem;
+  --sgei-sombra:        0 .25rem 1rem rgba(var(--sgei-azul-oscuro-rgb), .08);
+  --sgei-sombra-hover:  0 .5rem 1.5rem rgba(var(--sgei-azul-oscuro-rgb), .14);
+  --sgei-borde:         rgba(var(--sgei-celeste-rgb), .45);
+
+  /* Tipografía: Montserrat (como disenio_soft.jpg) solo para títulos */
+  --sgei-fuente-titulos: 'Montserrat', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --sgei-fuente-texto:   system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+
+/* =====================================================================
+   2. BOOTSTRAP CON LA PALETA
+   Bootstrap 5.3 guarda sus colores en variables --bs-*. Cambiándolas
+   acá, TODAS sus clases (text-primary, bg-light, alert, badge...) pasan
+   a usar la paleta del SGEI sin tocar el HTML.
+   ===================================================================== */
+:root,
+[data-bs-theme="light"] {
+  /* Colores "de tema" */
+  --bs-primary:   #2779AC;  --bs-primary-rgb:   39, 121, 172;
+  --bs-secondary: #14486C;  --bs-secondary-rgb: 20, 72, 108;
+  --bs-success:   #2779AC;  --bs-success-rgb:   39, 121, 172;   /* sin verde: usamos azul */
+  --bs-info:      #75AAD7;  --bs-info-rgb:      117, 170, 215;
+  --bs-warning:   #F6B40E;  --bs-warning-rgb:   246, 180, 14;
+  --bs-danger:    #C0392B;  --bs-danger-rgb:    192, 57, 43;    /* rojo: solo errores y peligro */
+  --bs-light:     #EFF6F9;  --bs-light-rgb:     239, 246, 249;
+  --bs-dark:      #14486C;  --bs-dark-rgb:      20, 72, 108;
+
+  /* Versiones suaves (las usan alerts, list-group, accordion...) */
+  --bs-primary-text-emphasis:   #14486C;
+  --bs-primary-bg-subtle:       #EFF6F9;
+  --bs-primary-border-subtle:   #75AAD7;
+  --bs-secondary-text-emphasis: #14486C;
+  --bs-secondary-bg-subtle:     #EFF6F9;
+  --bs-secondary-border-subtle: #75AAD7;
+  --bs-success-text-emphasis:   #14486C;
+  --bs-success-bg-subtle:       #EFF6F9;
+  --bs-success-border-subtle:   #2779AC;
+  --bs-info-text-emphasis:      #14486C;
+  --bs-info-bg-subtle:          #EFF6F9;
+  --bs-info-border-subtle:      #75AAD7;
+  --bs-warning-text-emphasis:   #14486C;
+  --bs-warning-bg-subtle:       #FFFFFF;
+  --bs-warning-border-subtle:   #F6B40E;
+  --bs-danger-text-emphasis:    #C0392B;
+  --bs-danger-bg-subtle:        #FFFFFF;
+  --bs-danger-border-subtle:    #C0392B;
+  --bs-light-text-emphasis:     #14486C;
+  --bs-light-bg-subtle:         #FFFFFF;
+  --bs-light-border-subtle:     #75AAD7;
+  --bs-dark-text-emphasis:      #14486C;
+  --bs-dark-bg-subtle:          #75AAD7;
+  --bs-dark-border-subtle:      #14486C;
+
+  /* Texto, fondos y links */
+  --bs-body-font-family: var(--sgei-fuente-texto);
+  --bs-body-color:       #14486C;  --bs-body-color-rgb: 20, 72, 108;
+  --bs-body-bg:          #EFF6F9;  --bs-body-bg-rgb:    239, 246, 249;
+  --bs-emphasis-color:   #14486C;  --bs-emphasis-color-rgb: 20, 72, 108;
+  --bs-heading-color:    #14486C;
+  --bs-secondary-color:  rgba(20, 72, 108, .8);   /* texto "gris" (text-muted, form-text) */
+  --bs-secondary-bg:     #EFF6F9;                 /* inputs deshabilitados */
+  --bs-tertiary-color:   rgba(20, 72, 108, .6);
+  --bs-tertiary-bg:      #EFF6F9;
+  --bs-link-color:       #2779AC;  --bs-link-color-rgb:       39, 121, 172;
+  --bs-link-hover-color: #14486C;  --bs-link-hover-color-rgb: 20, 72, 108;
+  --bs-highlight-color:  #14486C;
+  --bs-highlight-bg:     rgba(246, 180, 14, .35);  /* <mark> */
+  --bs-code-color:       #2779AC;
+
+  /* Bordes, radios, sombras y foco */
+  --bs-border-color:             rgba(117, 170, 215, .45);
+  --bs-border-color-translucent: rgba(20, 72, 108, .15);
+  --bs-border-radius:    .5rem;
+  --bs-border-radius-sm: .375rem;
+  --bs-border-radius-lg: .75rem;
+  --bs-box-shadow:    0 .5rem 1rem rgba(20, 72, 108, .12);
+  --bs-box-shadow-sm: 0 .125rem .25rem rgba(20, 72, 108, .08);
+  --bs-box-shadow-lg: 0 1rem 3rem rgba(20, 72, 108, .16);
+  --bs-focus-ring-color: rgba(39, 121, 172, .3);
+
+  /* Validación de formularios: error en rojo, correcto en azul (sin verde) */
+  --bs-form-valid-color:          #2779AC;
+  --bs-form-valid-border-color:   #2779AC;
+  --bs-form-invalid-color:        #C0392B;
+  --bs-form-invalid-border-color: #C0392B;
+}
+
+/* Componentes de Bootstrap que tienen sus propias variables */
+.dropdown-menu {
+  --bs-dropdown-color: var(--sgei-azul-oscuro);
+  --bs-dropdown-link-color: var(--sgei-azul-oscuro);
+  --bs-dropdown-link-hover-color: var(--sgei-azul-oscuro);
+  --bs-dropdown-link-hover-bg: var(--sgei-fondo);
+  --bs-dropdown-link-active-color: var(--sgei-blanco);
+  --bs-dropdown-link-active-bg: var(--sgei-azul);
+  --bs-dropdown-header-color: var(--sgei-azul);
+  --bs-dropdown-border-color: var(--sgei-borde);
+  --bs-dropdown-box-shadow: var(--sgei-sombra-hover);
+}
+.pagination {
+  --bs-pagination-color: var(--sgei-azul);
+  --bs-pagination-bg: var(--sgei-blanco);
+  --bs-pagination-border-color: var(--sgei-borde);
+  --bs-pagination-hover-color: var(--sgei-azul-oscuro);
+  --bs-pagination-hover-bg: var(--sgei-fondo);
+  --bs-pagination-hover-border-color: var(--sgei-celeste);
+  --bs-pagination-focus-color: var(--sgei-azul-oscuro);
+  --bs-pagination-focus-bg: var(--sgei-fondo);
+  --bs-pagination-focus-box-shadow: 0 0 0 .25rem rgba(var(--sgei-azul-rgb), .3);
+  --bs-pagination-active-color: var(--sgei-blanco);
+  --bs-pagination-active-bg: var(--sgei-azul);
+  --bs-pagination-active-border-color: var(--sgei-azul);
+  --bs-pagination-disabled-color: rgba(var(--sgei-azul-oscuro-rgb), .5);
+  --bs-pagination-disabled-bg: var(--sgei-fondo);
+  --bs-pagination-disabled-border-color: var(--sgei-borde);
+}
+.breadcrumb {
+  --bs-breadcrumb-divider-color: var(--sgei-azul);
+  --bs-breadcrumb-item-active-color: var(--sgei-azul-oscuro);
+  --bs-breadcrumb-margin-bottom: .35rem;
+  font-size: .875rem;
+}
+.nav {
+  --bs-nav-link-color: var(--sgei-azul);
+  --bs-nav-link-hover-color: var(--sgei-azul-oscuro);
+}
+.nav-pills {
+  --bs-nav-pills-link-active-bg: var(--sgei-azul);
+  --bs-nav-pills-link-active-color: var(--sgei-blanco);
+}
+.nav-tabs {
+  --bs-nav-tabs-border-color: var(--sgei-borde);
+  --bs-nav-tabs-link-hover-border-color: var(--sgei-fondo) var(--sgei-fondo) var(--sgei-borde);
+  --bs-nav-tabs-link-active-color: var(--sgei-azul-oscuro);
+  --bs-nav-tabs-link-active-bg: var(--sgei-blanco);
+  --bs-nav-tabs-link-active-border-color: var(--sgei-borde) var(--sgei-borde) var(--sgei-blanco);
+}
+.list-group {
+  --bs-list-group-color: var(--sgei-azul-oscuro);
+  --bs-list-group-border-color: var(--sgei-borde);
+  --bs-list-group-action-hover-bg: var(--sgei-fondo);
+  --bs-list-group-action-active-bg: rgba(var(--sgei-celeste-rgb), .3);
+  --bs-list-group-active-bg: var(--sgei-azul);
+  --bs-list-group-active-border-color: var(--sgei-azul);
+}
+.progress,
+.progress-stacked {
+  --bs-progress-bg: var(--sgei-fondo);
+  --bs-progress-bar-bg: var(--sgei-azul);
+}
+.accordion {
+  --bs-accordion-border-color: var(--sgei-borde);
+  --bs-accordion-active-color: var(--sgei-azul-oscuro);
+  --bs-accordion-active-bg: var(--sgei-fondo);
+  --bs-accordion-btn-focus-box-shadow: 0 0 0 .25rem rgba(var(--sgei-azul-rgb), .3);
+  --bs-accordion-btn-icon: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2314486C' stroke-linecap='round' stroke-linejoin='round'%3e%3cpath d='M2 5L8 11L14 5'/%3e%3c/svg%3e");
+  --bs-accordion-btn-active-icon: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%232779AC' stroke-linecap='round' stroke-linejoin='round'%3e%3cpath d='M2 5L8 11L14 5'/%3e%3c/svg%3e");
+}
+.modal {
+  --bs-modal-header-border-color: var(--sgei-borde);
+  --bs-modal-footer-border-color: var(--sgei-borde);
+  --bs-modal-border-radius: var(--sgei-radio);
+}
+.modal-backdrop,
+.offcanvas-backdrop {
+  --bs-backdrop-bg: #14486C;   /* fondo oscuro detrás del menú/modales */
+  --bs-backdrop-opacity: .55;
+}
+.tooltip {
+  --bs-tooltip-bg: var(--sgei-azul-oscuro);
+  --bs-tooltip-color: var(--sgei-blanco);
+}
+.btn-close {
+  --bs-btn-close-color: #14486C;
+  --bs-btn-close-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%2314486C'%3e%3cpath d='M.293.293a1 1 0 0 1 1.414 0L8 6.586 14.293.293a1 1 0 1 1 1.414 1.414L9.414 8l6.293 6.293a1 1 0 0 1-1.414 1.414L8 9.414l-6.293 6.293a1 1 0 0 1-1.414-1.414L6.586 8 .293 1.707a1 1 0 0 1 0-1.414z'/%3e%3c/svg%3e");
+  --bs-btn-close-opacity: .8;
+  --bs-btn-close-hover-opacity: 1;
+  --bs-btn-close-focus-shadow: 0 0 0 .25rem rgba(var(--sgei-azul-rgb), .3);
+}
+
+
+/* =====================================================================
+   3. BASE Y TIPOGRAFÍA
+   ===================================================================== */
+html {
+  /* Al saltar a un #ancla, que no quede tapado por la barra superior */
+  scroll-padding-top: calc(var(--sgei-alto-header) + 1rem);
+}
+
+body {
+  background-color: var(--sgei-fondo);
+  color: var(--sgei-azul-oscuro);
+  min-height: 100vh;
+  min-height: 100dvh;           /* dvh: alto real en celulares (sin la barra del navegador) */
+  display: flex;
+  flex-direction: column;
+  -webkit-text-size-adjust: 100%;
+}
+
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6 {
+  font-family: var(--sgei-fuente-titulos);
+  font-weight: 700;
+  color: var(--sgei-azul-oscuro);
+}
+
+a { text-underline-offset: .15em; }
+
+/* Foco visible (teclado, control remoto de TV): siempre se ve dónde estás */
+:focus-visible {
+  outline: 3px solid var(--sgei-azul-oscuro);
+  outline-offset: 2px;
+}
+
+/* Link "Saltar al contenido" (accesibilidad: aparece solo con Tab) */
+.sgei-saltar {
+  position: absolute;
+  left: 1rem;
+  top: -10rem;
+  z-index: 2000;
+  padding: .6rem 1rem;
+  border-radius: var(--bs-border-radius);
+  background: var(--sgei-amarillo);
+  color: var(--sgei-azul-oscuro);
+  font-weight: 700;
+  text-decoration: none;
+}
+.sgei-saltar:focus { top: .5rem; }
+
+
+/* =====================================================================
+   4. BARRA SUPERIOR (header)
+   Celeste con la línea amarilla del sol abajo, como disenio_soft.jpg.
+   Queda fija arriba al hacer scroll (sticky).
+   ===================================================================== */
+.sgei-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1030;                          /* encima del contenido, debajo del menú celular (1045) */
+  height: var(--sgei-alto-header);
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: 0 clamp(.75rem, 2vw, 1.5rem);
+  background-color: var(--sgei-celeste);
+  border-bottom: 4px solid var(--sgei-amarillo);
+  box-shadow: 0 2px 8px rgba(var(--sgei-azul-oscuro-rgb), .15);
+}
+
+/* Botón hamburguesa (solo celular y tableta: tiene la clase d-lg-none) */
+.sgei-btn-menu {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 2.75rem;                         /* 44px: tamaño mínimo cómodo para el dedo */
+  height: 2.75rem;
+  border: 0;
+  border-radius: var(--bs-border-radius);
+  background-color: rgba(var(--sgei-blanco-rgb), .4);
+  color: var(--sgei-azul-oscuro);
+  font-size: 1.6rem;
+  line-height: 1;
+}
+.sgei-btn-menu:hover { background-color: var(--sgei-blanco); }
+
+/* Logo + nombre del sistema */
+.sgei-marca {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  min-width: 0;
+  color: var(--sgei-azul-oscuro);
+  text-decoration: none;
+}
+.sgei-marca:hover { color: var(--sgei-azul-oscuro); }
+.sgei-marca__sol {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background-color: var(--sgei-azul-oscuro);
+  color: var(--sgei-amarillo);
+  font-size: 1.45rem;
+  box-shadow: 0 0 0 3px rgba(var(--sgei-amarillo-rgb), .45);
+}
+.sgei-marca__textos {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.1;
+}
+.sgei-marca__nombre {
+  font-family: var(--sgei-fuente-titulos);
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: .06em;
+}
+.sgei-marca__detalle {
+  font-size: .78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Usuario (arriba a la derecha) */
+.sgei-usuario { margin-left: auto; }
+.sgei-usuario__boton {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .3rem .6rem .3rem .3rem;
+  border: 0;
+  border-radius: 50rem;
+  background-color: rgba(var(--sgei-blanco-rgb), .4);
+  color: var(--sgei-azul-oscuro);
+  min-height: 2.75rem;
+}
+.sgei-usuario__boton:hover,
+.sgei-usuario__boton[aria-expanded="true"] { background-color: var(--sgei-blanco); }
+.sgei-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+  background-color: var(--sgei-azul);
+  color: var(--sgei-blanco);
+  font-weight: 700;
+  font-size: .85rem;
+  letter-spacing: .02em;
+}
+.sgei-usuario__datos {
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.15;
+  text-align: left;
+}
+.sgei-usuario__nombre { font-weight: 700; font-size: .9rem; }
+.sgei-usuario__rol    { font-size: .75rem; font-weight: 600; }
+
+
+/* =====================================================================
+   5. MENÚ LATERAL (sidebar)
+   Usa "offcanvas-lg" de Bootstrap:
+   - En PC/TV (≥ 992px) es una columna fija a la izquierda.
+   - En celular y tableta se esconde y se abre con el botón hamburguesa.
+   ===================================================================== */
+.sgei-layout {
+  display: flex;
+  align-items: stretch;
+  flex: 1 0 auto;
+  min-height: calc(100vh - var(--sgei-alto-header));
+  min-height: calc(100dvh - var(--sgei-alto-header));
+}
+
+.sgei-sidebar {
+  --bs-offcanvas-width: min(85vw, 19rem);
+  --bs-offcanvas-bg: var(--sgei-celeste);
+  --bs-offcanvas-color: var(--sgei-azul-oscuro);
+  /* !important porque Bootstrap pone el fondo transparente con !important en PC */
+  background-color: var(--sgei-celeste) !important;
+  color: var(--sgei-azul-oscuro);
+}
+.sgei-sidebar .offcanvas-header {
+  border-bottom: 4px solid var(--sgei-amarillo);
+  background-color: var(--sgei-celeste);
+}
+.sgei-sidebar .offcanvas-title {
+  font-family: var(--sgei-fuente-titulos);
+  font-weight: 800;
+  margin: 0;
+}
+.sgei-sidebar .offcanvas-body {
+  padding: 1rem .75rem 1.5rem;
+}
+
+/* Tarjetita "Ingresaste como…" */
+.sgei-menu__rol {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  padding: .7rem .8rem;
+  margin-bottom: .5rem;
+  border-radius: var(--bs-border-radius);
+  background-color: rgba(var(--sgei-blanco-rgb), .45);
+  line-height: 1.2;
+}
+.sgei-menu__rol > i { font-size: 1.6rem; }
+.sgei-menu__rol small  { display: block; font-size: .72rem; font-weight: 600; }
+.sgei-menu__rol strong { display: block; font-size: .95rem; }
+
+/* Títulos de sección del menú */
+.sgei-menu__titulo {
+  margin: 1.1rem .8rem .35rem;
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+
+.sgei-menu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: .15rem;
+}
+.sgei-menu__link {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  min-height: 2.75rem;                    /* 44px: fácil de tocar */
+  padding: .5rem .75rem;
+  border-left: 4px solid transparent;
+  border-radius: var(--bs-border-radius);
+  color: var(--sgei-azul-oscuro);
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+  transition: background-color .15s ease, box-shadow .15s ease;
+}
+.sgei-menu__link > i {
+  flex: 0 0 1.35rem;
+  font-size: 1.15rem;
+  text-align: center;
+}
+.sgei-menu__link:hover {
+  background-color: rgba(var(--sgei-blanco-rgb), .45);
+  color: var(--sgei-azul-oscuro);
+}
+/* Ítem de la pantalla actual: blanco con la línea del sol */
+.sgei-menu__link.active {
+  background-color: var(--sgei-blanco);
+  border-left-color: var(--sgei-amarillo);
+  box-shadow: var(--sgei-sombra);
+}
+/* Etiqueta "pronto" para pantallas que todavía no existen */
+.sgei-menu__pronto {
+  margin-left: auto;
+  padding: .15em .55em;
+  border-radius: 50rem;
+  background-color: var(--sgei-amarillo);
+  color: var(--sgei-azul-oscuro);
+  font-size: .65rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+/* Mensaje cuando un rol todavía no tiene menú armado */
+.sgei-menu__vacio {
+  margin: 1rem .5rem;
+  padding: .75rem;
+  border: 2px dashed rgba(var(--sgei-azul-oscuro-rgb), .35);
+  border-radius: var(--bs-border-radius);
+  font-size: .85rem;
+  font-weight: 600;
+}
+
+/* En PC y TV: columna fija a la izquierda que acompaña el scroll */
+@media (min-width: 992px) {
+  .sgei-sidebar {
+    position: sticky;
+    top: var(--sgei-alto-header);
+    flex: 0 0 var(--sgei-ancho-sidebar);
+    width: var(--sgei-ancho-sidebar);
+    height: calc(100vh - var(--sgei-alto-header));
+    height: calc(100dvh - var(--sgei-alto-header));
+    overflow-y: auto;                     /* si el menú es largo, scrollea solo el menú */
+    border-right: 1px solid rgba(var(--sgei-azul-oscuro-rgb), .1);
+  }
+  .sgei-sidebar .offcanvas-body {
+    display: block;
+    padding: 1rem .75rem 1.5rem;
+    overflow-y: visible;
+  }
+}
+
+
+/* =====================================================================
+   6. CONTENIDO: encabezado de pantalla, bienvenida y tarjetas
+   ===================================================================== */
+.sgei-contenido {
+  flex: 1 1 auto;
+  min-width: 0;                           /* evita que una tabla ancha rompa el layout */
+  display: flex;
+  flex-direction: column;
+}
+.sgei-main {
+  flex: 1 0 auto;
+  padding: 1.5rem clamp(1rem, 2.5vw, 2.5rem) 2rem;
+}
+.sgei-main:focus { outline: none; }        /* recibe el foco del link "Saltar al contenido" */
+
+/* Encabezado de cada pantalla: título + botones de acción */
+.sgei-encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.sgei-titulo {
+  position: relative;
+  margin: 0;
+  padding-bottom: .55rem;
+  font-size: clamp(1.45rem, 1.1rem + 1.2vw, 2rem);
+  font-weight: 800;
+}
+.sgei-titulo::after {                     /* rayita amarilla del sol */
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 3.5rem;
+  height: 4px;
+  border-radius: 2px;
+  background-color: var(--sgei-amarillo);
+}
+.sgei-subtitulo {
+  margin: .6rem 0 0;
+  color: var(--bs-secondary-color);
+}
+.sgei-encabezado__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+/* Banner de bienvenida (para los paneles de cada rol) */
+.sgei-bienvenida {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+  padding-right: clamp(1.25rem, 18vw, 14rem);
+  border-radius: var(--sgei-radio);
+  background: linear-gradient(110deg, var(--sgei-azul-oscuro) 0%, var(--sgei-azul) 45%, var(--sgei-celeste) 100%);
+  color: var(--sgei-blanco);
+  box-shadow: var(--sgei-sombra);
+}
+.sgei-bienvenida::after {                 /* sol decorativo */
+  content: "";
+  position: absolute;
+  right: clamp(-3rem, -2vw, 0rem);
+  top: 50%;
+  width: clamp(7rem, 16vw, 12rem);
+  aspect-ratio: 1;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--sgei-amarillo) 0 38%, rgba(var(--sgei-amarillo-rgb), .35) 39% 52%, rgba(var(--sgei-amarillo-rgb), .12) 53% 68%, transparent 69%);
+  pointer-events: none;
+}
+.sgei-bienvenida__saludo {
+  margin: 0 0 .25rem;
+  font-weight: 600;
+}
+.sgei-bienvenida__titulo {
+  margin: 0 0 .5rem;
+  color: var(--sgei-blanco);
+  font-size: clamp(1.3rem, 1rem + 1.4vw, 2rem);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .02em;
+}
+.sgei-bienvenida__texto { margin: 0; max-width: 40rem; }
+
+/* Tarjetas de Bootstrap (.card) con el estilo del SGEI */
+.card {
+  --bs-card-bg: var(--sgei-blanco);
+  --bs-card-color: var(--sgei-azul-oscuro);
+  --bs-card-border-color: var(--sgei-borde);
+  --bs-card-border-radius: var(--sgei-radio);
+  --bs-card-inner-border-radius: calc(var(--sgei-radio) - 1px);
+  --bs-card-cap-bg: var(--sgei-azul);
+  --bs-card-cap-color: var(--sgei-blanco);
+  --bs-card-cap-padding-y: .8rem;
+  --bs-card-title-color: var(--sgei-azul-oscuro);
+  box-shadow: var(--sgei-sombra);
+}
+.card-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+  font-family: var(--sgei-fuente-titulos);
+  font-weight: 700;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+}
+.card-header > i { font-size: 1.15rem; flex-shrink: 0; }
+.card-header h2, .card-header h3, .card-header h4,
+.card-header .h5, .card-header .h6 {
+  margin: 0;
+  color: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  /* El título ocupa el espacio que queda al lado del ícono y, si es
+     largo, baja de renglón AHÍ (el ícono no queda solo arriba). */
+  flex: 1 1 0;
+  min-width: 0;
+}
+/* Variante clara del encabezado: <div class="card-header card-header-claro"> */
+.card-header.card-header-claro {
+  background-color: var(--sgei-blanco);
+  color: var(--sgei-azul-oscuro);
+  border-bottom: 3px solid var(--sgei-amarillo);
+}
+.card-footer {
+  background-color: var(--sgei-blanco);
+  color: var(--sgei-azul-oscuro);
+  border-top: 1px solid var(--sgei-borde);
+}
+
+/* Tarjeta de dato / resumen (número grande + ícono), como las azules del diseño */
+.sgei-dato {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  height: 100%;
+  padding: 1.1rem 1.25rem;
+  border-radius: var(--sgei-radio);
+  border-top: 4px solid var(--sgei-amarillo);
+  background-color: var(--sgei-azul);
+  color: var(--sgei-blanco);
+  box-shadow: var(--sgei-sombra);
+  text-decoration: none;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+a.sgei-dato:hover { transform: translateY(-2px); box-shadow: var(--sgei-sombra-hover); color: var(--sgei-blanco); }
+.sgei-dato__icono {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background-color: rgba(var(--sgei-blanco-rgb), .18);
+  font-size: 1.45rem;
+}
+.sgei-dato__numero {
+  display: block;
+  font-family: var(--sgei-fuente-titulos);
+  font-size: 1.9rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.sgei-dato__texto {
+  display: block;
+  margin-top: .25rem;
+  font-size: .9rem;
+  font-weight: 600;
+}
+/* Variantes: <div class="sgei-dato sgei-dato--oscuro"> / --blanco */
+.sgei-dato--oscuro { background-color: var(--sgei-azul-oscuro); }
+.sgei-dato--blanco {
+  background-color: var(--sgei-blanco);
+  color: var(--sgei-azul-oscuro);
+  border: 1px solid var(--sgei-borde);
+  border-top: 4px solid var(--sgei-amarillo);
+}
+.sgei-dato--blanco .sgei-dato__icono {
+  background-color: var(--sgei-fondo);
+  color: var(--sgei-azul);
+}
+a.sgei-dato--blanco:hover { color: var(--sgei-azul-oscuro); }
+
+/* Subtítulo dentro de tarjetas y formularios */
+.sgei-subseccion {
+  margin: 0 0 1rem;
+  padding-bottom: .4rem;
+  border-bottom: 2px solid var(--sgei-fondo);
+  color: var(--sgei-azul);
+  font-family: var(--sgei-fuente-titulos);
+  font-size: .9rem;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+legend.sgei-subseccion { margin-bottom: .5rem; }   /* el fieldset ya suma espacio */
+.sgei-subseccion small {
+  color: var(--bs-secondary-color);
+  font-family: var(--sgei-fuente-texto);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+
+/* =====================================================================
+   7. BOTONES
+   Primario (azul)      → la acción principal: Guardar, Buscar, Nuevo
+   Outline azul         → acciones secundarias: Editar, Ver, Limpiar
+   Secundario (oscuro)  → neutras: Volver, Cancelar
+   Destacado (amarillo) → UNA acción importante por pantalla (el "sol")
+   ===================================================================== */
+.btn {
+  --bs-btn-font-weight: 600;
+  --bs-btn-focus-box-shadow: 0 0 0 .25rem rgba(var(--sgei-azul-rgb), .35);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+}
+
+.btn-primary,
+.btn-success {
+  --bs-btn-color: #FFFFFF;
+  --bs-btn-bg: #2779AC;
+  --bs-btn-border-color: #2779AC;
+  --bs-btn-hover-color: #FFFFFF;
+  --bs-btn-hover-bg: #14486C;
+  --bs-btn-hover-border-color: #14486C;
+  --bs-btn-focus-shadow-rgb: 39, 121, 172;
+  --bs-btn-active-color: #FFFFFF;
+  --bs-btn-active-bg: #14486C;
+  --bs-btn-active-border-color: #14486C;
+  --bs-btn-disabled-color: #FFFFFF;
+  --bs-btn-disabled-bg: #2779AC;
+  --bs-btn-disabled-border-color: #2779AC;
+}
+.btn-outline-primary,
+.btn-outline-success {
+  --bs-btn-color: #2779AC;
+  --bs-btn-bg: #FFFFFF;
+  --bs-btn-border-color: #2779AC;
+  --bs-btn-hover-color: #FFFFFF;
+  --bs-btn-hover-bg: #2779AC;
+  --bs-btn-hover-border-color: #2779AC;
+  --bs-btn-focus-shadow-rgb: 39, 121, 172;
+  --bs-btn-active-color: #FFFFFF;
+  --bs-btn-active-bg: #14486C;
+  --bs-btn-active-border-color: #14486C;
+  --bs-btn-disabled-color: #2779AC;
+  --bs-btn-disabled-bg: transparent;
+  --bs-btn-disabled-border-color: #2779AC;
+}
+.btn-secondary,
+.btn-dark,
+.btn-danger {
+  --bs-btn-color: #FFFFFF;
+  --bs-btn-bg: #14486C;
+  --bs-btn-border-color: #14486C;
+  --bs-btn-hover-color: #FFFFFF;
+  --bs-btn-hover-bg: #2779AC;
+  --bs-btn-hover-border-color: #2779AC;
+  --bs-btn-focus-shadow-rgb: 20, 72, 108;
+  --bs-btn-active-color: #FFFFFF;
+  --bs-btn-active-bg: #2779AC;
+  --bs-btn-active-border-color: #2779AC;
+  --bs-btn-disabled-color: #FFFFFF;
+  --bs-btn-disabled-bg: #14486C;
+  --bs-btn-disabled-border-color: #14486C;
+}
+.btn-outline-secondary,
+.btn-outline-dark,
+.btn-outline-danger {
+  --bs-btn-color: #14486C;
+  --bs-btn-bg: #FFFFFF;
+  --bs-btn-border-color: #14486C;
+  --bs-btn-hover-color: #FFFFFF;
+  --bs-btn-hover-bg: #14486C;
+  --bs-btn-hover-border-color: #14486C;
+  --bs-btn-focus-shadow-rgb: 20, 72, 108;
+  --bs-btn-active-color: #FFFFFF;
+  --bs-btn-active-bg: #14486C;
+  --bs-btn-active-border-color: #14486C;
+  --bs-btn-disabled-color: #14486C;
+  --bs-btn-disabled-bg: transparent;
+  --bs-btn-disabled-border-color: #14486C;
+}
+/* Botón destacado amarillo (texto azul oscuro: se lee bien) */
+.btn-destacado,
+.btn-warning {
+  --bs-btn-color: #14486C;
+  --bs-btn-bg: #F6B40E;
+  --bs-btn-border-color: #F6B40E;
+  --bs-btn-hover-color: #F6B40E;
+  --bs-btn-hover-bg: #14486C;
+  --bs-btn-hover-border-color: #14486C;
+  --bs-btn-focus-shadow-rgb: 246, 180, 14;
+  --bs-btn-active-color: #F6B40E;
+  --bs-btn-active-bg: #14486C;
+  --bs-btn-active-border-color: #14486C;
+  --bs-btn-disabled-color: #14486C;
+  --bs-btn-disabled-bg: #F6B40E;
+  --bs-btn-disabled-border-color: #F6B40E;
+  font-weight: 700;
+}
+.btn-outline-warning {
+  --bs-btn-color: #14486C;
+  --bs-btn-bg: #FFFFFF;
+  --bs-btn-border-color: #F6B40E;
+  --bs-btn-hover-color: #14486C;
+  --bs-btn-hover-bg: #F6B40E;
+  --bs-btn-hover-border-color: #F6B40E;
+  --bs-btn-focus-shadow-rgb: 246, 180, 14;
+  --bs-btn-active-color: #14486C;
+  --bs-btn-active-bg: #F6B40E;
+  --bs-btn-active-border-color: #F6B40E;
+}
+.btn-info {
+  --bs-btn-color: #14486C;
+  --bs-btn-bg: #75AAD7;
+  --bs-btn-border-color: #75AAD7;
+  --bs-btn-hover-color: #FFFFFF;
+  --bs-btn-hover-bg: #2779AC;
+  --bs-btn-hover-border-color: #2779AC;
+  --bs-btn-focus-shadow-rgb: 117, 170, 215;
+  --bs-btn-active-color: #FFFFFF;
+  --bs-btn-active-bg: #2779AC;
+  --bs-btn-active-border-color: #2779AC;
+}
+.btn-light {
+  --bs-btn-color: #14486C;
+  --bs-btn-bg: #FFFFFF;
+  --bs-btn-border-color: rgba(117, 170, 215, .45);
+  --bs-btn-hover-color: #14486C;
+  --bs-btn-hover-bg: #EFF6F9;
+  --bs-btn-hover-border-color: #75AAD7;
+  --bs-btn-active-color: #14486C;
+  --bs-btn-active-bg: #EFF6F9;
+  --bs-btn-active-border-color: #75AAD7;
+}
+.btn-link {
+  --bs-btn-color: #2779AC;
+  --bs-btn-hover-color: #14486C;
+  --bs-btn-active-color: #14486C;
+}
+
+/* Fila de botones al pie de un formulario */
+.sgei-form-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: .5rem;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--sgei-borde);
+}
+
+
+/* =====================================================================
+   8. TABLAS
+   Uso: <table class="table table-hover table-sgei tabla-apilable">
+   ===================================================================== */
+.table {
+  --bs-table-color: var(--sgei-azul-oscuro);
+  --bs-table-bg: var(--sgei-blanco);
+  --bs-table-border-color: var(--sgei-borde);
+  --bs-table-striped-color: var(--sgei-azul-oscuro);
+  --bs-table-striped-bg: rgba(var(--sgei-celeste-rgb), .1);
+  --bs-table-hover-color: var(--sgei-azul-oscuro);
+  --bs-table-hover-bg: rgba(var(--sgei-celeste-rgb), .2);
+  --bs-table-active-color: var(--sgei-azul-oscuro);
+  --bs-table-active-bg: rgba(var(--sgei-celeste-rgb), .3);
+}
+.table-sgei {
+  margin-bottom: 0;
+  vertical-align: middle;
+}
+.table-sgei > thead {
+  --bs-table-bg: var(--sgei-azul-oscuro);
+  --bs-table-color: var(--sgei-blanco);
+}
+.table-sgei > thead th {
+  padding-top: .8rem;
+  padding-bottom: .8rem;
+  border-bottom: 3px solid var(--sgei-amarillo);
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.table-sgei > :not(caption) > * > * {
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+.table-sgei .fila-sin-resultados td {
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--bs-secondary-color);
+  font-weight: 600;
+}
+
+/* Tabla apilable: en celular cada fila se muestra como una tarjetita.
+   Cada <td> necesita data-label="Nombre de la columna". */
+@media screen and (max-width: 767.98px) {
+  .tabla-apilable thead {
+    position: absolute;                   /* oculto a la vista, pero lo lee el lector de pantalla */
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .tabla-apilable,
+  .tabla-apilable tbody,
+  .tabla-apilable tr,
+  .tabla-apilable td {
+    display: block;
+    width: 100%;
+  }
+  .tabla-apilable tbody { padding: .75rem; background-color: var(--sgei-fondo); }
+  .tabla-apilable tr {
+    margin-bottom: .75rem;
+    padding: .35rem .9rem;
+    border: 1px solid var(--sgei-borde);
+    border-left: 4px solid var(--sgei-azul);
+    border-radius: var(--bs-border-radius);
+    background-color: var(--sgei-blanco);
+    box-shadow: var(--sgei-sombra);
+  }
+  .tabla-apilable tr:last-child { margin-bottom: 0; }
+  .table-sgei.tabla-apilable > :not(caption) > * > * {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .55rem 0;
+    border-bottom: 1px dashed var(--sgei-borde);
+    box-shadow: none;                     /* saca el rayado/hover de Bootstrap en modo tarjeta */
+    text-align: right;
+  }
+  .table-sgei.tabla-apilable > :not(caption) > * > *:last-child { border-bottom: 0; }
+  .tabla-apilable td::before {
+    content: attr(data-label);
+    flex: 0 0 auto;
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .03em;
+    text-align: left;
+    text-transform: uppercase;
+  }
+  .tabla-apilable .fila-sin-resultados td { justify-content: center; }
+  .tabla-apilable .fila-sin-resultados td::before { content: none; }
+}
+
+
+/* =====================================================================
+   9. FORMULARIOS Y VALIDACIÓN
+   ===================================================================== */
+.form-label {
+  margin-bottom: .35rem;
+  font-weight: 600;
+}
+/* Campo obligatorio: <label class="form-label requerido"> → agrega el * */
+.form-label.requerido::after {
+  content: " *";
+  color: var(--sgei-azul);
+  font-weight: 800;
+}
+.form-control,
+.form-select {
+  border-color: var(--sgei-celeste);
+  background-color: var(--sgei-blanco);
+  color: var(--sgei-azul-oscuro);
+  min-height: 2.75rem;                    /* fácil de tocar en celular */
+}
+.form-control-sm, .form-select-sm { min-height: 2.25rem; }
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--sgei-azul);
+  box-shadow: 0 0 0 .25rem rgba(var(--sgei-azul-rgb), .25);
+}
+.form-control::placeholder { color: rgba(var(--sgei-azul-oscuro-rgb), .55); }
+.form-select {
+  --bs-form-select-bg-img: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%2314486C' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+}
+.input-group-text {
+  border-color: var(--sgei-celeste);
+  background-color: var(--sgei-fondo);
+  color: var(--sgei-azul);
+}
+
+/* Checkbox, radio y switch */
+.form-check-input {
+  color: var(--sgei-azul-oscuro);
+  border-color: var(--sgei-celeste);
+  width: 1.15em;
+  height: 1.15em;
+}
+.form-check-input:checked {
+  background-color: var(--sgei-azul);
+  border-color: var(--sgei-azul);
+}
+.form-check-input:focus {
+  border-color: var(--sgei-azul);
+  box-shadow: 0 0 0 .25rem rgba(var(--sgei-azul-rgb), .25);
+}
+.form-switch .form-check-input {
+  width: 2.2em;
+  --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%2375AAD7'/%3e%3c/svg%3e");
+}
+.form-switch .form-check-input:focus {
+  --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%232779AC'/%3e%3c/svg%3e");
+}
+.form-switch .form-check-input:checked {
+  --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23FFFFFF'/%3e%3c/svg%3e");
+}
+
+/* Validación: campo con error → borde rojo + ícono (!) rojo;
+   campo correcto → borde azul + tilde azul (sin verde). */
+.form-control.is-invalid,
+.was-validated .form-control:invalid {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3ccircle cx='8' cy='8' r='8' fill='%23C0392B'/%3e%3crect x='7' y='3.5' width='2' height='6' rx='1' fill='%23FFFFFF'/%3e%3ccircle cx='8' cy='12' r='1.15' fill='%23FFFFFF'/%3e%3c/svg%3e");
+  border-width: 2px;
+}
+.form-select.is-invalid:not([multiple]):not([size]),
+.was-validated .form-select:invalid:not([multiple]):not([size]) {
+  --bs-form-select-bg-icon: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3ccircle cx='8' cy='8' r='8' fill='%23C0392B'/%3e%3crect x='7' y='3.5' width='2' height='6' rx='1' fill='%23FFFFFF'/%3e%3ccircle cx='8' cy='12' r='1.15' fill='%23FFFFFF'/%3e%3c/svg%3e");
+  border-width: 2px;
+}
+.form-control.is-valid,
+.was-validated .form-control:valid {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3e%3cpath fill='%232779AC' d='M2.3 6.73.6 4.53c-.4-1.04.46-1.4 1.1-.8l1.1 1.4 3.4-3.8c.6-.63 1.6-.27 1.2.7l-4 4.6c-.43.5-.8.4-1.1.1z'/%3e%3c/svg%3e");
+}
+.form-select.is-valid:not([multiple]):not([size]),
+.was-validated .form-select:valid:not([multiple]):not([size]) {
+  --bs-form-select-bg-icon: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3e%3cpath fill='%232779AC' d='M2.3 6.73.6 4.53c-.4-1.04.46-1.4 1.1-.8l1.1 1.4 3.4-3.8c.6-.63 1.6-.27 1.2.7l-4 4.6c-.43.5-.8.4-1.1.1z'/%3e%3c/svg%3e");
+}
+.form-control.is-invalid:focus,
+.was-validated .form-control:invalid:focus,
+.form-select.is-invalid:focus,
+.was-validated .form-select:invalid:focus {
+  box-shadow: 0 0 0 .25rem rgba(var(--sgei-rojo-rgb), .25);
+}
+.form-check-input.is-invalid,
+.was-validated .form-check-input:invalid { border: 2px solid var(--sgei-rojo); }
+.was-validated .form-check-input:invalid ~ .form-check-label,
+.form-check-input.is-invalid ~ .form-check-label { color: var(--sgei-azul-oscuro); }
+.was-validated .form-check-input:valid ~ .form-check-label,
+.form-check-input.is-valid ~ .form-check-label { color: var(--sgei-azul-oscuro); }
+.was-validated .form-check-input:valid:checked,
+.form-check-input.is-valid:checked { background-color: var(--sgei-azul); }
+.invalid-feedback {
+  padding-left: 1.35em;
+  background: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3ccircle cx='8' cy='8' r='8' fill='%23C0392B'/%3e%3crect x='7' y='3.5' width='2' height='6' rx='1' fill='%23FFFFFF'/%3e%3ccircle cx='8' cy='12' r='1.15' fill='%23FFFFFF'/%3e%3c/svg%3e") left .1em / 1em no-repeat;
+  font-weight: 600;
+}
+
+
+/* =====================================================================
+   10. ESTADOS (badges) Y AVISOS (alerts)
+   Cuatro "tonos" genéricos que sirven para cualquier ENUM de la base:
+   estado-positivo  → activa, presente, vigente, entregado, autorizada
+   estado-neutro    → inactiva, pendiente, solicitado, programada
+   estado-atencion  → transferida, en proceso, tarde, por vencer
+   estado-negativo  → baja, ausente, vencido, rechazado, cancelada
+   estado-info      → justificado, licencia, realizada
+   Uso: <span class="badge-estado estado-positivo">Activa</span>
+   ===================================================================== */
+.badge-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: .4em;
+  padding: .35em .75em;
+  border: 1px solid transparent;
+  border-radius: 50rem;
+  font-size: .78rem;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.badge-estado::before {                   /* puntito del color del estado */
+  content: "";
+  width: .5em;
+  height: .5em;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+.estado-positivo { background-color: var(--sgei-azul);        color: var(--sgei-blanco); }
+.estado-neutro   { background-color: var(--sgei-fondo);       color: var(--sgei-azul-oscuro); border-color: var(--sgei-celeste); }
+.estado-atencion { background-color: var(--sgei-amarillo);    color: var(--sgei-azul-oscuro); }
+.estado-negativo { background-color: var(--sgei-azul-oscuro); color: var(--sgei-blanco); }
+.estado-info     { background-color: var(--sgei-celeste);     color: var(--sgei-azul-oscuro); }
+
+/* Badges normales de Bootstrap */
+.badge { font-weight: 700; }
+.text-bg-warning { color: var(--sgei-azul-oscuro) !important; }
+.text-bg-info    { color: var(--sgei-azul-oscuro) !important; }
+.text-bg-light   { color: var(--sgei-azul-oscuro) !important; }
+
+/* Avisos: fondo blanco con una barra de color a la izquierda */
+.alert {
+  --bs-alert-bg: var(--sgei-blanco);
+  --bs-alert-color: var(--sgei-azul-oscuro);
+  --bs-alert-border-color: var(--sgei-borde);
+  --bs-alert-link-color: var(--sgei-azul);
+  display: flex;
+  align-items: flex-start;
+  gap: .75rem;
+  border-left-width: 5px;
+  box-shadow: var(--sgei-sombra);
+}
+.alert > i { font-size: 1.25rem; line-height: 1.3; }
+.alert-primary, .alert-success { border-left-color: var(--sgei-azul); }
+.alert-info,    .alert-light   { border-left-color: var(--sgei-celeste); }
+.alert-warning                 { border-left-color: var(--sgei-amarillo); }
+.alert-secondary, .alert-dark  { border-left-color: var(--sgei-azul-oscuro); }
+.alert-danger                  { border-left-color: var(--sgei-rojo); }
+.alert-danger > i              { color: var(--sgei-rojo); }
+.alert-primary > i, .alert-success > i, .alert-info > i { color: var(--sgei-azul); }
+.alert-warning > i { color: var(--sgei-azul-oscuro); }
+.alert-dismissible .btn-close { padding: 1.1rem 1rem; }
+
+
+/* =====================================================================
+   11. FOOTER
+   ===================================================================== */
+.sgei-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .25rem 1.5rem;
+  padding: 1rem clamp(1rem, 2.5vw, 2.5rem);
+  border-top: 1px solid var(--sgei-borde);
+  background-color: var(--sgei-blanco);
+  color: var(--bs-secondary-color);
+  font-size: .85rem;
+}
+.sgei-footer i { color: var(--sgei-amarillo); }
+
+
+/* =====================================================================
+   12. UTILIDADES (clases chiquitas para usar en cualquier pantalla)
+   ===================================================================== */
+.text-sgei-celeste      { color: var(--sgei-celeste) !important; }
+.text-sgei-azul         { color: var(--sgei-azul) !important; }
+.text-sgei-azul-oscuro  { color: var(--sgei-azul-oscuro) !important; }
+.text-sgei-amarillo     { color: var(--sgei-amarillo) !important; }
+.bg-sgei-celeste        { background-color: var(--sgei-celeste) !important; }
+.bg-sgei-azul           { background-color: var(--sgei-azul) !important; }
+.bg-sgei-azul-oscuro    { background-color: var(--sgei-azul-oscuro) !important; }
+.bg-sgei-fondo          { background-color: var(--sgei-fondo) !important; }
+.bg-sgei-blanco         { background-color: var(--sgei-blanco) !important; }
+.bg-sgei-amarillo       { background-color: var(--sgei-amarillo) !important; }
+.borde-sol              { border-top: 4px solid var(--sgei-amarillo) !important; }
+
+/* Aviso "Modo prueba" (se borra cuando el backend esté conectado) */
+.sgei-modo-prueba {
+  flex-wrap: wrap;
+  align-items: center;
+}
+.sgei-modo-prueba > div { flex: 1 1 12rem; }
+.sgei-modo-prueba form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  margin-left: auto;
+}
+.sgei-modo-prueba .form-select { width: auto; min-width: 11rem; }
+
+
+/* =====================================================================
+   13. RESPONSIVE: celular → tableta → PC → TV
+   Bootstrap ya acomoda la grilla (col-sm, col-md, col-lg, col-xl, col-xxl).
+   Acá se ajusta el resto.
+   ===================================================================== */
+
+/* Celulares chicos (menos de 576px) */
+@media (max-width: 575.98px) {
+  :root { --sgei-alto-header: 3.5rem; }
+  .sgei-marca__sol    { width: 2.1rem; height: 2.1rem; font-size: 1.2rem; }
+  .sgei-marca__nombre { font-size: 1.2rem; }
+  .sgei-main          { padding: 1rem .85rem 1.5rem; }
+  .sgei-encabezado    { margin-bottom: 1rem; }
+  /* Los botones del encabezado ocupan todo el ancho: más fáciles de tocar */
+  .sgei-encabezado__acciones      { width: 100%; }
+  .sgei-encabezado__acciones .btn { flex: 1 1 auto; }
+  .sgei-form-acciones .btn        { flex: 1 1 100%; }
+  .sgei-form-acciones             { flex-direction: column-reverse; }  /* Guardar queda arriba */
+  /* Tarjetas de datos de a 2 por fila: el ícono va arriba del número */
+  .sgei-dato          { flex-direction: column; align-items: flex-start; gap: .6rem; padding: .9rem; }
+  .sgei-dato__icono   { width: 2.4rem; height: 2.4rem; font-size: 1.15rem; }
+  .sgei-dato__numero  { font-size: 1.6rem; }
+  .sgei-dato__texto   { font-size: .82rem; overflow-wrap: anywhere; }
+  /* Sol de la bienvenida más chico y corrido, para que no tape el texto */
+  .sgei-bienvenida    { padding-right: 4.5rem; }
+  .sgei-bienvenida::after { width: 6rem; right: -2.25rem; }
+  /* Selector de rol de prueba en una sola línea */
+  .sgei-modo-prueba form { margin-left: 0; width: 100%; flex-wrap: nowrap; }
+  .sgei-modo-prueba .form-select { flex: 1 1 auto; min-width: 0; }
+  .sgei-modo-prueba label { font-size: .85rem; }
+  .card-body          { padding: 1rem; }
+}
+
+/* Tabletas (576px a 991px): el menú sigue escondido en el botón */
+@media (min-width: 576px) and (max-width: 991.98px) {
+  .sgei-main { padding: 1.25rem 1.5rem 2rem; }
+}
+
+/* Pantallas grandes y televisores: todo crece en proporción.
+   Como todo está en rem, alcanza con agrandar la letra base. */
+@media (min-width: 1920px) { html { font-size: 110%; } }   /* Full HD / TV 1080p   */
+@media (min-width: 2560px) { html { font-size: 135%; } }   /* 2K / TV grande       */
+@media (min-width: 3200px) { html { font-size: 165%; } }
+@media (min-width: 3840px) { html { font-size: 200%; } }   /* 4K sin escalado      */
+
+/* TV / pantallas muy grandes: foco más grueso (se navega con control remoto) */
+@media (min-width: 1920px) {
+  :focus-visible { outline-width: 4px; outline-offset: 3px; }
+}
+
+/* Usuarios que pidieron menos animaciones en su sistema */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+  }
+}
+
+
+/* =====================================================================
+   14. IMPRESIÓN (certificados, constancias, listados)
+   Al imprimir se oculta todo lo que es de la interfaz.
+   ===================================================================== */
+@media print {
+  .sgei-topbar,
+  .sgei-sidebar,
+  .sgei-footer,
+  .sgei-saltar,
+  .sgei-modo-prueba,
+  .sgei-encabezado__acciones,
+  .sgei-filtros,
+  .sgei-form-acciones,
+  .pagination,
+  .no-imprimir { display: none !important; }
+
+  body, .sgei-main { background: #FFFFFF !important; padding: 0 !important; }
+  .card, .sgei-dato, .alert { box-shadow: none !important; }
+  .card { break-inside: avoid; }
+  .table-sgei > thead th { border-bottom-color: #14486C; }
+  a { text-decoration: none; }
+}
