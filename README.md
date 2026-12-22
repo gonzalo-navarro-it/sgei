@@ -6,7 +6,7 @@ Sistema web para la gestión diaria de una escuela secundaria: alumnos, asistenc
 |---|---|---|
 | ![Pantalla de ingreso](docs/capturas/login.png) | ![Control de alumnos](docs/capturas/alumnos.png) | ![Certificados y constancias](docs/capturas/constancias.png) |
 
-> Todos los nombres, documentos, teléfonos y correos que aparecen en el sistema son ficticios.
+> Proyecto académico de demostración. Todos los nombres, DNI y teléfonos son ficticios.
 
 ## Qué puede hacer cada rol
 
